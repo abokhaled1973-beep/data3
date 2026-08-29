@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}إعدادات النظام - {{ school_settings.school_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center g-4">
+    
+    <!-- Settings Column 1: School Info -->
+    <div class="col-lg-6">
+      <div class="main-card h-100 p-4">
+        <h5 class="fw-bold text-primary border-bottom pb-3 mb-4">
+          <i class="fa-solid fa-school me-2"></i> بيانات المدرسة والبوابة
+        </h5>
+
+        <form action="{{ url_for('admin_settings') }}" method="POST">
+          <input type="hidden" name="action" value="update_info">
+
+          <div class="mb-3">
+            <label for="school_name" class="form-label">اسم المدرسة:</label>
+            <input type="text" name="school_name" id="school_name" class="form-control" value="{{ settings.school_name }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="academic_year" class="form-label">العام الدراسي:</label>
+            <input type="text" name="academic_year" id="academic_year" class="form-control" value="{{ settings.academic_year }}" required>
+          </div>
+
+          <div class="mb-4">
+            <label for="portal_announcement" class="form-label">نص التعليمات والتنبيهات للطلاب (يظهر في صفحة الدخول):</label>
+            <textarea name="portal_announcement" id="portal_announcement" rows="3" class="form-control">{{ settings.portal_announcement }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary-custom w-100">
+            <i class="fa-solid fa-floppy-disk me-1"></i> حفظ إعدادات المدرسة
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings Column 2: Password Change -->
+    <div class="col-lg-6">
+      <div class="main-card h-100 p-4">
+        <h5 class="fw-bold text-danger border-bottom pb-3 mb-4">
+          <i class="fa-solid fa-key me-2"></i> تغيير كلمة مرور المسؤول
+        </h5>
+
+        <form action="{{ url_for('admin_settings') }}" method="POST" autocomplete="off">
+          <input type="hidden" name="action" value="change_password">
+
+          <div class="mb-3">
+            <label for="old_password" class="form-label">كلمة المرور الحالية:</label>
+            <input type="password" name="old_password" id="old_password" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="new_password" class="form-label">كلمة المرور الجديدة:</label>
+            <input type="password" name="new_password" id="new_password" class="form-control" placeholder="6 خانات على الأقل" required>
+          </div>
+
+          <div class="mb-4">
+            <label for="confirm_password" class="form-label">تأكيد كلمة المرور الجديدة:</label>
+            <input type="password" name="confirm_password" id="confirm_password" class="form-control" required>
+          </div>
+
+          <button type="submit" class="btn btn-outline-danger w-100 fw-bold">
+            <i class="fa-solid fa-shield-halved me-1"></i> تحديث كلمة المرور
+          </button>
+        </form>
+
+        <div class="mt-4 p-3 bg-light rounded small text-muted">
+          <i class="fa-solid fa-lightbulb text-warning me-1"></i>
+          <strong>نصيحة:</strong> يرجى اختيار كلمة مرور قوية والاحتفاظ بها لضمان حماية بيانات الطلاب.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

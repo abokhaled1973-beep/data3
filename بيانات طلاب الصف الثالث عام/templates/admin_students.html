@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة وتجميع بيانات الطلاب - {{ school_settings.school_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  
+  <!-- Header Title & Action Buttons -->
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">
+        <i class="fa-solid fa-users-viewfinder text-primary me-2"></i> سجل وتجميع بيانات الطلاب
+      </h3>
+      <p class="text-muted mb-0">عرض وبحث وتصدير كافة البيانات المدخلة من قِبل الطلاب ومتابعة الأذونات</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+        <i class="fa-solid fa-user-plus me-1"></i> إدراج طالب جديد
+      </button>
+      <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#importExcelModal">
+        <i class="fa-solid fa-file-excel me-1"></i> استيراد ملف إكسيل
+      </button>
+      <a href="{{ url_for('admin_export_excel', search=search, status=status_filter, track=track_filter, grade=grade_filter) }}" class="btn btn-success-custom">
+        <i class="fa-solid fa-download me-1"></i> تصدير البيانات لإكسيل
+      </a>
+      <a href="{{ url_for('admin_download_template') }}" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-file-lines me-1"></i> نموذج الإكسيل
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filters Toolbar -->
+  <div class="main-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('admin_students') }}" class="row g-2 align-items-center">
+      
+      <!-- Search Input -->
+      <div class="col-md-4">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <input type="text" 
+                 name="search" 
+                 value="{{ search }}" 
+                 class="form-control" 
+                 placeholder="بحث بالاسم، الرقم القومي، الكود، الهاتف...">
+        </div>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="col-md-2">
+        <select name="status" class="form-select">
+          <option value="">كل حالات التسجيل</option>
+          <option value="submitted" {% if status_filter == 'submitted' %}selected{% endif %}>تم الحفظ والتأكيد</option>
+          <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>لم يسجل بعد</option>
+          <option value="locked" {% if status_filter == 'locked' %}selected{% endif %}>حسابات مقفلة</option>
+          <option value="unlocked" {% if status_filter == 'unlocked' %}selected{% endif %}>مسموح له بالتسجيل</option>
+        </select>
+      </div>
+
+      <!-- Track Filter -->
+      <div class="col-md-2">
+        <select name="track" class="form-select">
+          <option value="">جميع الشعب</option>
+          <option value="علمي علوم" {% if track_filter == 'علمي علوم' %}selected{% endif %}>علمي علوم</option>
+          <option value="علمي رياضة" {% if track_filter == 'علمي رياضة' %}selected{% endif %}>علمي رياضة</option>
+          <option value="أدبي" {% if track_filter == 'أدبي' %}selected{% endif %}>أدبي</option>
+        </select>
+      </div>
+
+      <!-- Enrollment Type Filter -->
+      <div class="col-md-2">
+        <select name="enrollment" class="form-select">
+          <option value="">منتظم وخدمات</option>
+          <option value="منتظم" {% if enrollment_filter == 'منتظم' %}selected{% endif %}>طالب منتظم</option>
+          <option value="خدمات" {% if enrollment_filter == 'خدمات' %}selected{% endif %}>طالب خدمات</option>
+        </select>
+      </div>
+
+      <!-- Submit & Reset Buttons -->
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100 fw-bold">
+          <i class="fa-solid fa-filter me-1"></i> تصفية
+        </button>
+        {% if search or status_filter or track_filter or enrollment_filter %}
+        <a href="{{ url_for('admin_students') }}" class="btn btn-light" title="إعادة تعيين">
+          <i class="fa-solid fa-rotate-left"></i>
+        </a>
+        {% endif %}
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Students Data Table Card -->
+  <div class="main-card">
+    <div class="card-header-custom d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-bold">
+        <i class="fa-solid fa-table-list text-primary me-2"></i> قائمة الطلاب (العدد: {{ students|length }})
+      </h5>
+    </div>
+
+    <div class="table-responsive">
+      <table class="custom-table table-hover">
+        <thead>
+          <tr>
+            <th style="width: 40px;">م</th>
+            <th style="width: 55px;">الصورة</th>
+            <th>الرقم القومي</th>
+            <th>اسم الطالب</th>
+            <th>الكود</th>
+            <th>نوع القيد</th>
+            <th>الشعبة</th>
+            <th>هاتف الطالب</th>
+            <th>هاتف ولي الأمر</th>
+            <th>مهنة الوالد</th>
+            <th>العنوان</th>
+            <th>حالة التسجيل</th>
+            <th class="text-center" style="width: 140px;">التحكم والإذن</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for st in students %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td class="text-center">
+              {% if st.photo %}
+                <a href="{{ url_for('static', filename=st.photo) }}" target="_blank" title="عرض الصورة بالحجم الكامل">
+                  <img src="{{ url_for('static', filename=st.photo) }}" alt="صورة" class="rounded border shadow-sm" style="width: 38px; height: 50px; object-fit: cover;">
+                </a>
+              {% else %}
+                <div class="bg-light rounded border text-muted d-flex align-items-center justify-content-center mx-auto" style="width: 38px; height: 50px; font-size: 0.7rem;">
+                  <i class="fa-solid fa-user text-secondary"></i>
+                </div>
+              {% endif %}
+            </td>
+            <td class="fw-bold font-monospace text-primary">{{ st.national_id }}</td>
+            <td class="fw-bold">{{ st.student_name }}</td>
+            <td><span class="badge bg-light text-dark border">{{ st.student_code }}</span></td>
+            <td>
+              {% if st.enrollment_type == 'خدمات' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning"><i class="fa-solid fa-id-card-clip me-1"></i> خدمات</span>
+              {% else %}
+                <span class="badge bg-primary-subtle text-primary border border-primary"><i class="fa-solid fa-user-graduate me-1"></i> منتظم</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if st.track == 'علمي علوم' %}
+                <span class="badge bg-primary-subtle text-primary border"><i class="fa-solid fa-microscope me-1"></i> {{ st.track }}</span>
+              {% elif st.track == 'علمي رياضة' %}
+                <span class="badge bg-success-subtle text-success border"><i class="fa-solid fa-square-root-variable me-1"></i> {{ st.track }}</span>
+              {% elif st.track == 'أدبي' %}
+                <span class="badge bg-warning-subtle text-warning border"><i class="fa-solid fa-book me-1"></i> {{ st.track }}</span>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if st.phone1 %}
+                <a href="tel:{{ st.phone1 }}" class="text-decoration-none text-dark fw-bold font-monospace">{{ st.phone1 }}</a>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if st.phone2 %}
+                <a href="tel:{{ st.phone2 }}" class="text-decoration-none text-dark fw-bold font-monospace">{{ st.phone2 }}</a>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>{{ st.father_job or '-' }}</td>
+            <td style="max-width: 180px;" class="text-truncate" title="{{ st.address }}">{{ st.address or '-' }}</td>
+            <td>
+              {% if st.is_submitted %}
+                <span class="badge-submitted"><i class="fa-solid fa-check-circle me-1"></i> تم الحفظ</span>
+              {% else %}
+                <span class="badge-pending"><i class="fa-regular fa-clock me-1"></i> لم يسجل</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex align-items-center justify-content-center gap-1">
+                
+                <!-- Lock / Unlock Button -->
+                {% if st.is_locked %}
+                  <form action="{{ url_for('admin_unlock_student', student_id=st.id) }}" method="POST" class="d-inline" onsubmit="return confirm('منح الإذن لهذا الطالب سيسمح له بالدخول مجدداً وتعديل البيانات. هل تريد المتابعة؟');">
+                    <button type="submit" class="btn btn-warning btn-sm" title="فك القفل ومنح إذن بالتعديل">
+                      <i class="fa-solid fa-lock-open"></i>
+                    </button>
+                  </form>
+                {% else %}
+                  <form action="{{ url_for('admin_lock_student', student_id=st.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm" title="قفل الحساب">
+                      <i class="fa-solid fa-lock"></i>
+                    </button>
+                  </form>
+                {% endif %}
+
+                <!-- Edit Button -->
+                <a href="{{ url_for('admin_edit_student', student_id=st.id) }}" class="btn btn-outline-primary btn-sm" title="تعديل بيانات الطالب">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </a>
+
+                <!-- Delete Button -->
+                <form action="{{ url_for('admin_delete_student', student_id=st.id) }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد تماماً من حذف هذا الطالب وسجل بياناته؟ لا يمكن التراجع عن هذا الإجراء.');">
+                  <button type="submit" class="btn btn-outline-danger btn-sm" title="حذف الطالب">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </form>
+
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="12" class="text-center py-5">
+              <i class="fa-solid fa-inbox fs-1 text-muted d-block mb-2"></i>
+              <p class="text-muted fw-bold mb-0">لا توجد بيانات مطابقة لخيارات البحث أو الفلترة الحالية.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal 1: Add Single Student -->
+<div class="modal fade" id="addStudentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i> إدراج طالب جديد مسبقاً</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('admin_add_student') }}" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label"><span class="text-danger">*</span> الرقم القومي (14 رقم):</label>
+            <input type="text" name="national_id" class="form-control national-id-input" placeholder="305xxxxxxxxxxx" maxlength="14" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><span class="text-danger">*</span> اسم الطالب رباعي:</label>
+            <input type="text" name="student_name" class="form-control" placeholder="محمود أحمد محمد علي" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><span class="text-danger">*</span> كود الطالب:</label>
+            <input type="text" name="student_code" class="form-control" placeholder="1005" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted">الصف الدراسي:</label>
+            <input type="text" class="form-control form-control-readonly fw-bold text-primary" value="الصف الثالث الثانوي" readonly>
+            <input type="hidden" name="grade" value="الصف الثالث الثانوي">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">نوع القيد / نظام الدراسة:</label>
+            <select name="enrollment_type" class="form-select">
+              <option value="منتظم" selected>طالب منتظم</option>
+              <option value="خدمات">طالب خدمات</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary-custom">حفظ وإدراج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Import Students from Excel -->
+<div class="modal fade" id="importExcelModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-excel me-2"></i> استيراد الطلاب من ملف Excel</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('admin_import_excel') }}" method="POST" enctype="multipart/form-data">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label"><span class="text-danger">*</span> اختر ملف Excel (.xlsx أو .xls):</label>
+            <input type="file" name="excel_file" class="form-control" accept=".xlsx, .xls" required>
+          </div>
+          <div class="p-3 bg-light rounded small">
+            <strong class="d-block mb-1 text-dark">شروط وترتيب الأعمدة في ملف الإكسيل:</strong>
+            <ul class="mb-2 ps-3">
+              <li>العمود A: <strong>الرقم القومي (14 رقم)</strong></li>
+              <li>العمود B: <strong>اسم الطالب رباعي</strong></li>
+              <li>العمود C: <strong>كود الطالب</strong></li>
+              <li>العمود D: <strong>الصف الدراسي (اختياري)</strong></li>
+            </ul>
+            <a href="{{ url_for('admin_download_template') }}" class="btn btn-sm btn-outline-success">
+              <i class="fa-solid fa-download me-1"></i> تحميل نموذج إكسيل جاهز للاستخدام
+            </a>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-success-custom">بدء الرفع والاستيراد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}استمارة بيانات الطالب - {{ school_settings.school_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+      
+      <!-- Card Container -->
+      <div class="main-card">
+        
+        <!-- Header -->
+        <div class="card-header-custom d-flex align-items-center justify-content-between">
+          <div>
+            <h4 class="mb-1 fw-bold text-primary">
+              <i class="fa-solid fa-file-pen me-2"></i> استمارة تسجيل بيانات الطالب
+            </h4>
+            <span class="small text-muted">{{ school_settings.school_name }} - {{ school_settings.academic_year }}</span>
+          </div>
+          <span class="badge bg-success px-3 py-2 fs-6">
+            <i class="fa-solid fa-check-circle me-1"></i> تم التحقق من الهوية
+          </span>
+        </div>
+
+        <div class="p-4 p-md-5">
+
+          <!-- Notice Alert -->
+          <div class="alert alert-warning border-0 rounded-3 mb-4 d-flex align-items-start gap-3">
+            <i class="fa-solid fa-circle-exclamation fs-3 text-warning mt-1"></i>
+            <div>
+              <strong class="d-block mb-1">تنبيه هام جداً:</strong>
+              <p class="mb-0 small">
+                يرجى التأكد التام من صحة ودقة البيانات المسجلة. <strong>لن تتمكن من الدخول مرة أخرى أو تعديل البيانات بعد الحفظ</strong> إلا بمراجعة إدارة المدرسة ومنحك إذناً جديداً.
+              </p>
+            </div>
+          </div>
+
+          <form action="{{ url_for('student_submit') }}" method="POST" id="studentDataForm" enctype="multipart/form-data" autocomplete="off">
+            
+            <!-- Section 1: Pre-filled Fixed Info (Read Only) -->
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+              <i class="fa-solid fa-id-badge text-primary me-2"></i> البيانات الأساسية (المسجلة بالمدرسة)
+            </h5>
+
+            <div class="row g-3 mb-4">
+              <!-- Student Name -->
+              <div class="col-md-6">
+                <label class="form-label text-muted">اسم الطالب (رباعي):</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-user"></i></span>
+                  <input type="text" class="form-control form-control-readonly" value="{{ student.student_name }}" readonly>
+                </div>
+              </div>
+
+              <!-- Student Code -->
+              <div class="col-md-6">
+                <label class="form-label text-muted">كود الطالب:</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-barcode"></i></span>
+                  <input type="text" class="form-control form-control-readonly" value="{{ student.student_code }}" readonly>
+                </div>
+              </div>
+
+              <!-- National ID -->
+              <div class="col-12">
+                <label class="form-label text-muted">الرقم القومي:</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted"><i class="fa-regular fa-id-card"></i></span>
+                  <input type="text" class="form-control form-control-readonly text-center letter-spacing-1" value="{{ student.national_id }}" readonly>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Data to be filled by Student -->
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+              <i class="fa-solid fa-user-edit text-primary me-2"></i> استكمال البيانات المطلوبة
+            </h5>
+
+            <div class="row g-3 mb-4">
+              <!-- Grade / Class (Fixed to 3rd Secondary) -->
+              <div class="col-md-6">
+                <label class="form-label text-muted">الصف الدراسي:</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-primary"><i class="fa-solid fa-graduation-cap"></i></span>
+                  <input type="text" class="form-control form-control-readonly fw-bold text-primary" value="الصف الثالث الثانوي" readonly>
+                  <input type="hidden" name="grade" value="الصف الثالث الثانوي">
+                </div>
+              </div>
+
+              <!-- Enrollment Type (Regular / Services) -->
+              <div class="col-md-6">
+                <label class="form-label"><span class="text-danger">*</span> نوع القيد / نظام الدراسة:</label>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="track-selection-card {% if student.enrollment_type != 'خدمات' %}selected{% endif %}" style="padding: 0.65rem 0.85rem;">
+                      <input type="radio" name="enrollment_type" value="منتظم" required {% if student.enrollment_type != 'خدمات' %}checked{% endif %}>
+                      <div>
+                        <div class="fw-bold text-primary"><i class="fa-solid fa-user-graduate me-1"></i> منتظم</div>
+                        <small class="text-muted" style="font-size: 0.75rem;">طالب رسمي منتظم</small>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-6">
+                    <label class="track-selection-card {% if student.enrollment_type == 'خدمات' %}selected{% endif %}" style="padding: 0.65rem 0.85rem;">
+                      <input type="radio" name="enrollment_type" value="خدمات" required {% if student.enrollment_type == 'خدمات' %}checked{% endif %}>
+                      <div>
+                        <div class="fw-bold text-warning"><i class="fa-solid fa-id-card-clip me-1"></i> خدمات</div>
+                        <small class="text-muted" style="font-size: 0.75rem;">طالب خدمات مسائية</small>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Track / Section -->
+              <div class="col-12">
+                <label class="form-label"><span class="text-danger">*</span> الشعبة الدراسية:</label>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="track-selection-card {% if student.track == 'علمي علوم' %}selected{% endif %}">
+                      <input type="radio" name="track" value="علمي علوم" required {% if student.track == 'علمي علوم' %}checked{% endif %}>
+                      <div>
+                        <div class="fw-bold"><i class="fa-solid fa-microscope text-primary me-1"></i> علمي علوم</div>
+                        <small class="text-muted">شعبة العلوم</small>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="track-selection-card {% if student.track == 'علمي رياضة' %}selected{% endif %}">
+                      <input type="radio" name="track" value="علمي رياضة" required {% if student.track == 'علمي رياضة' %}checked{% endif %}>
+                      <div>
+                        <div class="fw-bold"><i class="fa-solid fa-square-root-variable text-success me-1"></i> علمي رياضة</div>
+                        <small class="text-muted">شعبة الرياضيات</small>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="track-selection-card {% if student.track == 'أدبي' %}selected{% endif %}">
+                      <input type="radio" name="track" value="أدبي" required {% if student.track == 'أدبي' %}checked{% endif %}>
+                      <div>
+                        <div class="fw-bold"><i class="fa-solid fa-book-open text-warning me-1"></i> أدبي</div>
+                        <small class="text-muted">الشعبة الأدبية</small>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Phone 1 (Student) -->
+              <div class="col-md-6">
+                <label for="phone1" class="form-label"><span class="text-danger">*</span> رقم هاتف الطالب (أو واتساب):</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fa-solid fa-mobile-screen-button text-primary"></i></span>
+                  <input type="tel" 
+                         name="phone1" 
+                         id="phone1" 
+                         class="form-control form-control-lg phone-input text-center fw-bold" 
+                         value="{{ student.phone1 or '' }}" 
+                         placeholder="01xxxxxxxxx" 
+                         maxlength="11" 
+                         required>
+                </div>
+              </div>
+
+              <!-- Phone 2 (Guardian) -->
+              <div class="col-md-6">
+                <label for="phone2" class="form-label"><span class="text-danger">*</span> رقم هاتف ولي الأمر (رقم إضافي):</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fa-solid fa-phone text-success"></i></span>
+                  <input type="tel" 
+                         name="phone2" 
+                         id="phone2" 
+                         class="form-control form-control-lg phone-input text-center fw-bold" 
+                         value="{{ student.phone2 or '' }}" 
+                         placeholder="01xxxxxxxxx" 
+                         maxlength="11" 
+                         required>
+                </div>
+              </div>
+
+              <!-- Father's Job -->
+              <div class="col-12">
+                <label for="father_job" class="form-label"><span class="text-danger">*</span> وظيفة / مهنة الوالد:</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fa-solid fa-briefcase text-secondary"></i></span>
+                  <input type="text" 
+                         name="father_job" 
+                         id="father_job" 
+                         class="form-control form-control-lg" 
+                         value="{{ student.father_job or '' }}" 
+                         placeholder="مثال: معلم / مهندس / موظف حكومي / أعمال حرة..." 
+                         required>
+                </div>
+              </div>
+
+              <!-- Address -->
+              <div class="col-12">
+                <label for="address" class="form-label"><span class="text-danger">*</span> العنوان بالتفصيل:</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fa-solid fa-location-dot text-danger"></i></span>
+                  <textarea name="address" 
+                            id="address" 
+                            rows="2" 
+                            class="form-control" 
+                            placeholder="المحافظة - المركز / المدينة - القرية أو الحي - الشارع ورقم المنزل" 
+                            required>{{ student.address or '' }}</textarea>
+                </div>
+              </div>
+
+              <!-- Student Photo (4x6) Upload Section -->
+              <div class="col-12">
+                <label class="form-label"><span class="text-danger">*</span> الصورة الشخصية للطالب (مقاس 4*6):</label>
+                <div class="p-3 bg-light rounded-3 border">
+                  <div class="row align-items-center g-3">
+                    
+                    <!-- Preview Box (4x6 ratio) -->
+                    <div class="col-auto text-center">
+                      <div id="photoPreviewContainer" style="width: 100px; height: 133px; border: 2px dashed #94a3b8; border-radius: 8px; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center; position: relative;">
+                        {% if student.photo %}
+                          <img id="photoPreviewImg" src="{{ url_for('static', filename=student.photo) }}" alt="صورة الطالب" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                          <img id="photoPreviewImg" src="" alt="معاينة الصورة" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                          <div id="photoPlaceholder" class="text-muted small text-center p-2">
+                            <i class="fa-solid fa-camera fs-3 d-block mb-1 text-primary"></i>
+                            <span>4 &times; 6</span>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+
+                    <!-- Upload Controls -->
+                    <div class="col">
+                      <input type="file" 
+                             name="photo" 
+                             id="photoInput" 
+                             class="form-control mb-2" 
+                             accept="image/jpeg, image/png, image/webp" 
+                             {% if not student.photo %}required{% endif %}>
+                      <div class="form-text small text-muted">
+                        <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                        يرجى اختيار صورة شخصية واضحة وحديثة للطالب (بصيغة JPG أو PNG). يفضل أن تكون بخلفية بيضاء أو فاتحة.
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid gap-2 pt-3 border-top">
+              <button type="submit" class="btn btn-success-custom py-3 fs-5 shadow">
+                <i class="fa-solid fa-floppy-disk me-2"></i> حفظ وتأكيد البيانات نهائياً
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

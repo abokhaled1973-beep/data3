@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}بوابة الطلاب - {{ school_settings.school_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Announcement Banner -->
+  <div class="hero-banner mb-4 text-center">
+    <h2 class="fw-bold mb-2">
+      <i class="fa-solid fa-school me-2"></i> {{ school_settings.school_name }}
+    </h2>
+    <p class="fs-5 mb-0 text-white-50">بوابة تسجيل وتحديث بيانات الطلاب للعام الدراسي {{ school_settings.academic_year }}</p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      
+      <!-- Login Card -->
+      <div class="main-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+            <i class="fa-solid fa-id-card fs-1"></i>
+          </div>
+          <h3 class="fw-bold text-dark mb-2">تسجيل دخول الطالب</h3>
+          <p class="text-muted small">يرجى كتابة الرقم القومي الخاص بك (14 رقم) للتحقق ومتابعة التسجيل</p>
+        </div>
+
+        {% if school_settings.portal_announcement %}
+        <div class="alert alert-info border-0 rounded-3 small mb-4">
+          <i class="fa-solid fa-bullhorn me-1"></i> <strong>تعليمات:</strong> {{ school_settings.portal_announcement }}
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('student_check') }}" method="POST" autocomplete="off">
+          <div class="mb-4">
+            <label for="national_id" class="form-label d-flex justify-content-between">
+              <span><i class="fa-regular fa-address-card me-1 text-primary"></i> الرقم القومي للطالب:</span>
+              <span id="nidCounter" class="small text-muted">0 / 14 رقم</span>
+            </label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-light text-muted border-end-0">
+                <i class="fa-solid fa-hashtag"></i>
+              </span>
+              <input type="text" 
+                     name="national_id" 
+                     id="national_id" 
+                     class="form-control form-control-lg national-id-input text-center fw-bold border-start-0 fs-4" 
+                     placeholder="مثال: 30501010101234" 
+                     maxlength="14" 
+                     inputmode="numeric" 
+                     required 
+                     autofocus>
+            </div>
+            <div class="form-text text-muted small mt-2">
+              <i class="fa-solid fa-shield-halved text-success me-1"></i> لا يُسمح بالدخول إلا بالأرقام القومية المدرجة مسبقاً من قِبل إدارة المدرسة.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary-custom w-100 py-3 fs-5 shadow">
+            <i class="fa-solid fa-arrow-left-to-bracket me-2"></i> التحقق والدخول
+          </button>
+        </form>
+
+        <hr class="my-4 text-muted">
+
+        <div class="text-center">
+          <p class="small text-muted mb-0">
+            إذا واجهتك مشكلة في الدخول أو ظهرت رسالة أن الرقم غير مسجل، يرجى التوجه لمسؤول شؤون الطلاب بالمدرسة.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

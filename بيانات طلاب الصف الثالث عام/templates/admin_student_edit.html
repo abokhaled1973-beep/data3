@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل بيانات الطالب - {{ student.student_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <div class="main-card">
+        <div class="card-header-custom d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold">
+            <i class="fa-solid fa-user-pen text-primary me-2"></i> تعديل بيانات الطالب من لوحة الإدارة
+          </h5>
+          <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-arrow-right me-1"></i> العودة للسجل
+          </a>
+        </div>
+
+        <div class="p-4">
+          <form action="{{ url_for('admin_edit_student', student_id=student.id) }}" method="POST" enctype="multipart/form-data">
+            
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label"><span class="text-danger">*</span> الرقم القومي:</label>
+                <input type="text" name="national_id" value="{{ student.national_id }}" class="form-control national-id-input font-monospace fw-bold" maxlength="14" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label"><span class="text-danger">*</span> اسم الطالب رباعي:</label>
+                <input type="text" name="student_name" value="{{ student.student_name }}" class="form-control fw-bold" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label"><span class="text-danger">*</span> كود الطالب:</label>
+                <input type="text" name="student_code" value="{{ student.student_code }}" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label text-muted">الصف الدراسي:</label>
+                <input type="text" class="form-control form-control-readonly fw-bold text-primary" value="الصف الثالث الثانوي" readonly>
+                <input type="hidden" name="grade" value="الصف الثالث الثانوي">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">الشعبة:</label>
+                <select name="track" class="form-select">
+                  <option value="" {% if not student.track %}selected{% endif %}>غير محدد</option>
+                  <option value="علمي علوم" {% if student.track == 'علمي علوم' %}selected{% endif %}>علمي علوم</option>
+                  <option value="علمي رياضة" {% if student.track == 'علمي رياضة' %}selected{% endif %}>علمي رياضة</option>
+                  <option value="أدبي" {% if student.track == 'أدبي' %}selected{% endif %}>أدبي</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">نوع القيد / نظام الدراسة:</label>
+                <select name="enrollment_type" class="form-select">
+                  <option value="منتظم" {% if student.enrollment_type != 'خدمات' %}selected{% endif %}>طالب منتظم</option>
+                  <option value="خدمات" {% if student.enrollment_type == 'خدمات' %}selected{% endif %}>طالب خدمات</option>
+                </select>
+              </div>
+
+              <!-- Student Photo -->
+              <div class="col-md-6">
+                <label class="form-label">الصورة الشخصية (4*6):</label>
+                <div class="d-flex align-items-center gap-3">
+                  {% if student.photo %}
+                    <img src="{{ url_for('static', filename=student.photo) }}" alt="صورة الطالب" class="rounded border" style="width: 50px; height: 66px; object-fit: cover;">
+                  {% else %}
+                    <div class="bg-light rounded border text-muted d-flex align-items-center justify-content-center" style="width: 50px; height: 66px;">
+                      <i class="fa-solid fa-user"></i>
+                    </div>
+                  {% endif %}
+                  <input type="file" name="photo" class="form-control form-control-sm" accept="image/*">
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">رقم هاتف الطالب:</label>
+                <input type="tel" name="phone1" value="{{ student.phone1 or '' }}" class="form-control phone-input" placeholder="01xxxxxxxxx">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">رقم هاتف ولي الأمر:</label>
+                <input type="tel" name="phone2" value="{{ student.phone2 or '' }}" class="form-control phone-input" placeholder="01xxxxxxxxx">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">مهنة الوالد:</label>
+                <input type="text" name="father_job" value="{{ student.father_job or '' }}" class="form-control">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">العنوان بالتفصيل:</label>
+                <textarea name="address" rows="2" class="form-control">{{ student.address or '' }}</textarea>
+              </div>
+
+              <div class="col-12">
+                <div class="p-3 bg-light rounded border">
+                  <label class="form-label fw-bold text-dark d-block">حالة إذن تسجيل الدخول للطالب:</label>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="is_locked" id="locked0" value="0" {% if student.is_locked == 0 %}checked{% endif %}>
+                    <label class="form-check-label text-success fw-bold" for="locked0">
+                      <i class="fa-solid fa-lock-open me-1"></i> مفتوح (مسموح للطالب بالدخول وتعديل البيانات)
+                    </label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="is_locked" id="locked1" value="1" {% if student.is_locked == 1 %}checked{% endif %}>
+                    <label class="form-check-label text-danger fw-bold" for="locked1">
+                      <i class="fa-solid fa-lock me-1"></i> مقفل (لا يمكن للطالب الدخول)
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between pt-3 border-top">
+              <a href="{{ url_for('admin_students') }}" class="btn btn-light">إلغاء</a>
+              <button type="submit" class="btn btn-primary-custom px-4">
+                <i class="fa-solid fa-check me-1"></i> حفظ التغييرات
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
