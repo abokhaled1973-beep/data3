@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>لوحة تحكم المسؤول والإدارة | مدرسة جمال عبد الناصر الثانوية العسكرية بدسوق</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- مكتبة SheetJS لقراءة وتصدير ملفات الإكسيل Excel XLSX -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- رأس الصفحة مع اللوجو الرسمي -->
+  <header class="header">
+    <div class="header-container">
+      <a href="index.html" class="school-brand">
+        <img src="img/logo.jpg" alt="شعار مدرسة جمال عبد الناصر الثانوية العسكرية بدسوق" class="school-logo-img">
+        <div class="school-info">
+          <h1>مدرسة جمال عبد الناصر الثانوية العسكرية بدسوق</h1>
+          <p>لوحة الإدارة والكنترول - الصف الثالث الثانوي (<span id="headerAcademicYear">2024 / 2025</span>)</p>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+        <li><a href="student.html" class="nav-link"><i class="fa-solid fa-user-graduate"></i> بوابة الطلاب</a></li>
+        <li><a href="admin.html" class="nav-link active btn-portal"><i class="fa-solid fa-user-shield"></i> لوحة الإدارة</a></li>
+        <li id="navLogoutItem" style="display: none;">
+          <button type="button" class="btn btn-sm btn-danger" onclick="handleAdminLogout()">
+            <i class="fa-solid fa-power-off"></i> خروج
+          </button>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-content">
+
+    <!-- شاشة تسجيل دخول المسؤول -->
+    <section id="adminLoginSection" class="card" style="max-width: 440px; margin: 2rem auto;">
+      <div class="card-header" style="text-align: center; justify-content: center;">
+        <div>
+          <img src="img/logo.jpg" alt="شعار المدرسة" style="width: 70px; height: 70px; border-radius: 50%; object-fit: cover; margin: 0 auto 0.5rem; display: block; border: 2px solid var(--primary);">
+          <div class="card-title" style="justify-content: center; font-size: 1.25rem;">
+            دخول مسؤول النظام والكنترول
+          </div>
+          <div class="card-subtitle">أدخل كلمة المرور للمتابعة للوحة التحكم</div>
+        </div>
+      </div>
+
+      <div id="adminLoginAlert" style="display: none;"></div>
+
+      <form id="adminLoginForm" onsubmit="event.preventDefault(); handleAdminLogin();">
+        <div class="form-group">
+          <label class="form-label" for="adminPinInput">
+            <span class="required">*</span> كلمة المرور / رمز الدخول:
+          </label>
+          <input 
+            type="password" 
+            id="adminPinInput" 
+            class="form-control" 
+            placeholder="أدخل رمز الدخول..." 
+            required
+            style="font-size: 1.15rem; text-align: center; letter-spacing: 2px;"
+          >
+          <div class="form-help">كلمة المرور الافتراضية للتجربة هي: <strong>123456</strong></div>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-block btn-lg" style="margin-top: 1rem;">
+          <i class="fa-solid fa-key"></i> دخول لوحة التحكم
+        </button>
+      </form>
+    </section>
+
+    <!-- لوحة التحكم بعد تسجيل الدخول -->
+    <section id="adminDashboardSection" style="display: none;">
+      
+      <!-- شريط العنوان والترحيب -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+        <div>
+          <h2 style="color: var(--primary); font-weight: 800; font-size: 1.35rem;">
+            <i class="fa-solid fa-chart-line"></i> لوحة تحكم الكنترول - الصف الثالث الثانوي
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">
+            العام الدراسي: <strong id="dashAcademicYear" style="color: var(--primary);">2024 / 2025</strong> | المسؤول: <strong id="dashAdminName">أ/ محمود عبد العزيز</strong>
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportDataToExcel()">
+            <i class="fa-solid fa-file-excel"></i> تصدير إكسيل (Excel)
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="printFilteredReport()">
+            <i class="fa-solid fa-print"></i> طباعة الكشف (A4)
+          </button>
+        </div>
+      </div>
+
+      <!-- شبكة الإحصائيات السريعة -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-info">
+            <h4>إجمالي الطلاب</h4>
+            <div class="stat-value" id="statTotalStudents">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card" style="border-right: 4px solid var(--secondary);">
+          <div class="stat-icon green"><i class="fa-solid fa-clipboard-check"></i></div>
+          <div class="stat-info">
+            <h4>تم الاستيفاء (مسجل)</h4>
+            <div class="stat-value" id="statSubmittedStudents" style="color: var(--secondary);">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card" style="border-right: 4px solid var(--warning);">
+          <div class="stat-icon yellow"><i class="fa-solid fa-hourglass-half"></i></div>
+          <div class="stat-info">
+            <h4>بانتظار التسجيل</h4>
+            <div class="stat-value" id="statPendingStudents" style="color: var(--warning);">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa-solid fa-dna"></i></div>
+          <div class="stat-info">
+            <h4>علمي علوم</h4>
+            <div class="stat-value" id="statScienceStudents">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-calculator"></i></div>
+          <div class="stat-info">
+            <h4>علمي رياضة</h4>
+            <div class="stat-value" id="statMathStudents">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="fa-solid fa-book-open"></i></div>
+          <div class="stat-info">
+            <h4>الشعبة الأدبية</h4>
+            <div class="stat-value" id="statLiteratureStudents">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-user-check"></i></div>
+          <div class="stat-info">
+            <h4>طلاب منتظم</h4>
+            <div class="stat-value" id="statRegularStudents">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-briefcase"></i></div>
+          <div class="stat-info">
+            <h4>طلاب الخدمات</h4>
+            <div class="stat-value" id="statServicesStudents">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويبات لوحة التحكم -->
+      <div class="tabs-header">
+        <button type="button" class="tab-btn active" onclick="switchAdminTab('tabStudentsList', this)">
+          <i class="fa-solid fa-table-list"></i> تجميع وكشف البيانات
+        </button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('tabAddStudent', this)">
+          <i class="fa-solid fa-user-plus"></i> إدراج طالب جديد
+        </button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('tabBulkImport', this)">
+          <i class="fa-solid fa-file-import"></i> استيراد كشف إكسيل
+        </button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('tabSettings', this)">
+          <i class="fa-solid fa-gears"></i> الإعدادات والسنة الدراسية
+        </button>
+      </div>
+
+      <!-- التبويب 1: جدول تجميع وبحث بيانات الطلاب -->
+      <div id="tabStudentsList" class="tab-content active">
+        
+        <!-- شريط التصفية والبحث ومفتاح الألوان -->
+        <div class="filter-bar no-print">
+          <div style="flex: 2; min-width: 180px;">
+            <label class="form-label" style="font-size: 0.8rem;">بحث فوري (بالاسم، الرقم القومي، الكود، الهاتف):</label>
+            <input type="text" id="filterSearch" class="form-control" placeholder="اكتب للبحث الفوري..." oninput="renderStudentsTable()">
+          </div>
+
+          <div style="flex: 1; min-width: 120px;">
+            <label class="form-label" style="font-size: 0.8rem;">الشعبة:</label>
+            <select id="filterBranch" class="form-control" onchange="renderStudentsTable()">
+              <option value="all">كافة الشعب</option>
+              <option value="علمي علوم">علمي علوم</option>
+              <option value="علمي رياضة">علمي رياضة</option>
+              <option value="أدبي">أدبي</option>
+            </select>
+          </div>
+
+          <div style="flex: 1; min-width: 110px;">
+            <label class="form-label" style="font-size: 0.8rem;">نظام القيد:</label>
+            <select id="filterSystem" class="form-control" onchange="renderStudentsTable()">
+              <option value="all">الكل (منتظم/خدمات)</option>
+              <option value="منتظم">منتظم</option>
+              <option value="خدمات">خدمات</option>
+            </select>
+          </div>
+
+          <div style="flex: 1; min-width: 120px;">
+            <label class="form-label" style="font-size: 0.8rem;">حالة التسجيل:</label>
+            <select id="filterStatus" class="form-control" onchange="renderStudentsTable()">
+              <option value="all">كافة الحالات</option>
+              <option value="submitted">تم الاستيفاء (مسجل ومقفل)</option>
+              <option value="pending">بانتظار تسجيل الطالب</option>
+            </select>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetFilters()">
+              <i class="fa-solid fa-rotate-left"></i> إعادة ضبط
+            </button>
+          </div>
+        </div>
+
+        <!-- دلالة الألوان في الجدول -->
+        <div class="no-print" style="display: flex; gap: 1rem; align-items: center; margin-bottom: 0.65rem; font-size: 0.78rem; color: var(--text-muted); flex-wrap: wrap;">
+          <span><strong>دلالة الألوان:</strong></span>
+          <span style="display: inline-flex; align-items: center; gap: 0.35rem;">
+            <span style="display: inline-block; width: 14px; height: 14px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 3px;"></span>
+            <span>الصفوف الخضراء: تم استيفاء البيانات وقفل الحساب</span>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 0.35rem;">
+            <span style="display: inline-block; width: 14px; height: 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 3px;"></span>
+            <span>الصفوف البيضاء: بانتظار استيفاء الطالب</span>
+          </span>
+        </div>
+
+        <!-- ترويسة تقرير الطباعة الرسمي مع الشعار -->
+        <div id="printHeaderArea" style="display: none; margin-bottom: 1rem; text-align: center;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5pt solid #000; padding-bottom: 8pt; margin-bottom: 10pt;">
+            <div style="text-align: right; font-size: 9pt; font-weight: 700;">جمهورية مصر العربية<br>وزارة التربية والتعليم</div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <img src="img/logo.jpg" alt="شعار المدرسة" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
+              <div style="text-align: center; font-size: 11pt; font-weight: 800;">
+                مدرسة جمال عبد الناصر الثانوية العسكرية بدسوق<br>
+                <span style="font-size: 9.5pt; font-weight: 600;">كشف حصر بيانات طلاب الصف الثالث الثانوي - العام الدراسي: <span class="printAcademicYear">2024 / 2025</span></span>
+              </div>
+            </div>
+            <div style="text-align: left; font-size: 9pt; font-weight: 700;">إدارة الكنترول<br>وشؤون الطلاب</div>
+          </div>
+        </div>
+
+        <!-- جدول البيانات المدمج والملون والمناسب للجوال -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 35px;">#</th>
+                <th>كود الطالب</th>
+                <th>اسم الطالب رباعي</th>
+                <th>الرقم القومي (14 رقم)</th>
+                <th>القيد</th>
+                <th>الشعبة</th>
+                <th>الهاتف الأساسي</th>
+                <th>الهاتف البديل</th>
+                <th>مهنة ولي الأمر</th>
+                <th>العنوان بالتفصيل</th>
+                <th>الحالة</th>
+                <th class="no-print" style="text-align: center; width: 140px;">إجراءات / إذن التعديل</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+              <!-- يتم توليد الصفوف عبر جافاسكريبت مع تلوين المسجلين -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="noResultsAlert" style="display: none; text-align: center; padding: 2rem; color: var(--text-muted);">
+          <i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+          <div>لا توجد نتائج مطابقة لخيارات البحث الحالية.</div>
+        </div>
+
+      </div>
+
+      <!-- التبويب 2: إضافة طالب منفرد -->
+      <div id="tabAddStudent" class="tab-content">
+        <div class="card" style="max-width: 700px; margin: 0 auto;">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-user-plus text-primary"></i> إدراج طالب جديد في الصف الثالث الثانوي</div>
+            <div class="card-subtitle">يتم إدراج الطالب هنا مسبقاً ليتسنى له الدخول من بوابة الطلاب برقمة القومي.</div>
+          </div>
+
+          <form id="addStudentForm" onsubmit="event.preventDefault(); handleAddSingleStudent();">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="addNationalId"><span class="required">*</span> الرقم القومي (14 رقم):</label>
+                <input type="text" id="addNationalId" class="form-control" placeholder="30501011234567" maxlength="14" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="addName"><span class="required">*</span> اسم الطالب رباعي:</label>
+                <input type="text" id="addName" class="form-control" placeholder="اكتب اسم الطالب رباعياً..." required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="addStudentCode">كود الطالب (اختياري - سيولد تلقائياً إذا ترك فارغاً):</label>
+                <input type="text" id="addStudentCode" class="form-control" placeholder="NASSER-3010">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="addStudySystem">نظام القيد المبدئي (اختياري):</label>
+                <select id="addStudySystem" class="form-control">
+                  <option value="">يحدده الطالب عند الدخول</option>
+                  <option value="منتظم">منتظم</option>
+                  <option value="خدمات">خدمات</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="addBranch">الشعبة المبدئية (اختياري):</label>
+              <select id="addBranch" class="form-control">
+                <option value="">يحددها الطالب عند الدخول</option>
+                <option value="علمي علوم">علمي علوم</option>
+                <option value="علمي رياضة">علمي رياضة</option>
+                <option value="أدبي">أدبي</option>
+              </select>
+            </div>
+
+            <div style="text-align: left; margin-top: 1.25rem;">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-check"></i> حفظ وإدراج الطالب
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- التبويب 3: الاستيراد المجمع عبر ملف إكسيل أو لصق نصي -->
+      <div id="tabBulkImport" class="tab-content">
+        <div class="card" style="max-width: 850px; margin: 0 auto;">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-file-import text-primary"></i> استيراد كشوف طلاب الصف الثالث الثانوي (Excel / نص)</div>
+            <div class="card-subtitle">إدراج مئات الطلاب بضغطة زر واحدة.</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            
+            <!-- رفع ملف إكسيل -->
+            <div style="background: #f8fafc; border: 2px dashed var(--primary-light); border-radius: var(--radius-sm); padding: 1.15rem; text-align: center;">
+              <div style="font-size: 2rem; color: var(--secondary); margin-bottom: 0.3rem;">
+                <i class="fa-solid fa-file-excel"></i>
+              </div>
+              <h4 style="font-weight: 700; margin-bottom: 0.3rem;">رفع ملف Excel (.xlsx أو .csv)</h4>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem;">
+                يجب أن يحتوي الملف على أعمدة (الاسم، الرقم القومي، كود الطالب).
+              </p>
+              <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelFileUpload(event)">
+              <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="document.getElementById('excelFileInput').click()">
+                <i class="fa-solid fa-upload"></i> اختر ملف الإكسيل الآن
+              </button>
+              <div style="margin-top: 0.5rem;">
+                <button type="button" class="btn btn-sm btn-outline" onclick="downloadSampleExcelTemplate()">
+                  <i class="fa-solid fa-download"></i> تحميل نموذج إكسيل فارغ
+                </button>
+              </div>
+            </div>
+
+            <!-- لصق نصي مباشر -->
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.15rem;">
+              <h4 style="font-weight: 700; margin-bottom: 0.3rem;"><i class="fa-solid fa-paste"></i> لصق كشف أسماء وأرقام</h4>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                اكتب كل طالب في سطر: <code>الاسم, الرقم القومي, الكود</code>
+              </p>
+              <textarea 
+                id="bulkTextarea" 
+                class="form-control" 
+                rows="4" 
+                placeholder="أحمد علي إبراهيم, 30501019999991, NASSER-3020&#10;محمد محمود حسن, 30502028888882, NASSER-3021"
+                style="font-size: 0.8rem; font-family: monospace;"
+              ></textarea>
+              <button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top: 0.5rem;" onclick="handleBulkTextImport()">
+                <i class="fa-solid fa-plus-circle"></i> استيراد النص المدخل
+              </button>
+            </div>
+
+          </div>
+
+          <div id="importResultAlert" style="margin-top: 1rem; display: none;"></div>
+        </div>
+      </div>
+
+      <!-- التبويب 4: الإعدادات والسنة الدراسية واسم ورقم المسؤول والمزامنة -->
+      <div id="tabSettings" class="tab-content">
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-sliders text-primary"></i> إعدادات المنظومة والسنة الدراسية وبيانات المسؤول</div>
+            <div class="card-subtitle">تعديل السنة الدراسية واسم ورقم مسؤول الكنترول وكلمة المرور والنسخ الاحتياطي.</div>
+          </div>
+
+          <!-- تعديل السنة الدراسية وبيانات المسؤول -->
+          <div style="background: #f8fafc; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.15rem; margin-bottom: 1.5rem;">
+            <h4 style="font-weight: 800; color: var(--primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.45rem;">
+              <i class="fa-solid fa-calendar-days text-secondary"></i> بيانات السنة الدراسية ومسؤول الكنترول
+            </h4>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="settingAcademicYear"><span class="required">*</span> السنة الدراسية الحالية:</label>
+                <input type="text" id="settingAcademicYear" class="form-control" placeholder="مثال: 2024 / 2025" required>
+                <div class="form-help">تظهر في ترويسة الموقع وكافة الإيصالات والكشوفات المطبوعة.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="settingAdminName"><span class="required">*</span> اسم مسؤول الكنترول / المشرف:</label>
+                <input type="text" id="settingAdminName" class="form-control" placeholder="مثال: أ/ محمود عبد العزيز" required>
+                <div class="form-help">يظهر للطلاب للتواصل والمراجعة عند قفل الحساب.</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="settingAdminPhone"><span class="required">*</span> رقم هاتف / واتساب المسؤول:</label>
+                <input type="tel" id="settingAdminPhone" class="form-control" placeholder="مثال: 01001234567" maxlength="11" required>
+                <div class="form-help">يظهر برابط اتصال وواتساب مباشر للطالب.</div>
+              </div>
+
+              <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="button" class="btn btn-primary btn-block" onclick="handleSaveSchoolSettings()">
+                  <i class="fa-solid fa-floppy-disk"></i> حفظ وتحديث بيانات السنة والمسؤول
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- تغيير كلمة مرور المسؤول -->
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fa-solid fa-lock text-accent"></i> تغيير كلمة مرور لوحة التحكم</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="newAdminPin">كلمة المرور الجديدة:</label>
+                <input type="password" id="newAdminPin" class="form-control" placeholder="أدخل كلمة مرور جديدة...">
+              </div>
+              <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="button" class="btn btn-accent btn-block" onclick="handleChangeAdminPin()">
+                  <i class="fa-solid fa-key"></i> تحديث كلمة المرور
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <hr style="margin: 1.25rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+          <!-- النسخ الاحتياطي والاستعادة -->
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fa-solid fa-database text-primary"></i> النسخ الاحتياطي واستعادة البيانات</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              يمكنك تنزيل نسخة كاملة من بيانات المدرسة وحفظها على جهازك واستعادتها في أي وقت.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="StorageManager.exportBackupJSON()">
+                <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)
+              </button>
+              <input type="file" id="jsonFileInput" accept=".json" style="display: none;" onchange="handleRestoreBackup(event)">
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('jsonFileInput').click()">
+                <i class="fa-solid fa-upload"></i> استعادة نسخة احتياطية
+              </button>
+            </div>
+          </div>
+
+          <hr style="margin: 1.25rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+          <!-- المزامنة السحابية المجانية (Firebase) -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <h4 style="font-weight: 700;"><i class="fa-solid fa-cloud text-secondary"></i> الربط السحابي (Firebase Realtime Database)</h4>
+              <span class="badge badge-success">مجاني 100%</span>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              عند رفع الموقع على الإنترنت، يمكنك ربط قاعدة بيانات مجانية من Google Firebase ليتمكن الطلاب من التسجيل وتصلك البيانات لحظياً.
+            </p>
+
+            <div class="form-group">
+              <label class="form-label" for="firebaseUrlInput">رابط قاعدة بيانات Firebase Database URL (اختياري):</label>
+              <input type="url" id="firebaseUrlInput" class="form-control" placeholder="https://your-project-default-rtdb.firebaseio.com">
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="handleSaveFirebaseConfig()">
+                <i class="fa-solid fa-cloud-arrow-up"></i> حفظ إعدادات السحابة والمزامنة
+              </button>
+              <button type="button" class="btn btn-outline btn-danger btn-sm" onclick="handleClearAllData()">
+                <i class="fa-solid fa-trash-can"></i> استعادة البيانات الافتراضية
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- نافذة مودال لتعديل بيانات طالب بالكامل -->
+  <div class="modal-overlay" id="editStudentModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-pen text-primary"></i> تعديل بيانات طالب (الصف الثالث الثانوي)</h3>
+        <button type="button" class="modal-close" onclick="closeEditModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editStudentForm" onsubmit="event.preventDefault(); handleSaveEditStudent();">
+          <input type="hidden" id="editOriginalNationalId">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="editName">اسم الطالب:</label>
+              <input type="text" id="editName" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editNationalId">الرقم القومي:</label>
+              <input type="text" id="editNationalId" class="form-control" maxlength="14" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="editStudentCode">كود الطالب:</label>
+              <input type="text" id="editStudentCode" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editStudySystem">نظام القيد:</label>
+              <select id="editStudySystem" class="form-control">
+                <option value="منتظم">منتظم</option>
+                <option value="خدمات">خدمات</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="editBranch">الشعبة:</label>
+              <select id="editBranch" class="form-control">
+                <option value="علمي علوم">علمي علوم</option>
+                <option value="علمي رياضة">علمي رياضة</option>
+                <option value="أدبي">أدبي</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editFatherJob">مهنة الوالد:</label>
+              <input type="text" id="editFatherJob" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="editPhone1">الهاتف الأساسي:</label>
+              <input type="text" id="editPhone1" class="form-control" maxlength="11">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editPhone2">الهاتف البديل:</label>
+              <input type="text" id="editPhone2" class="form-control" maxlength="11">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="editAddress">العنوان بالتفصيل:</label>
+            <input type="text" id="editAddress" class="form-control">
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeEditModal()">إلغاء</button>
+            <button type="submit" class="btn btn-primary btn-sm">حفظ التعديلات</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- تذييل الصفحة -->
+  <footer class="footer no-print">
+    <div class="footer-content">
+      <p>جميع الحقوق محفوظة &copy; <span class="footerYear">2024 - 2025</span> | مدرسة جمال عبد الناصر الثانوية العسكرية بدسوق</p>
+      <p style="font-size: 0.76rem;">مسؤول الكنترول: <span class="footerAdminName">أ/ محمود عبد العزيز</span> - هاتف: <span class="footerAdminPhone">01001234567</span></p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
